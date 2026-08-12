@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>Aura Home | Settings</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0A0F1A;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 20px;
+        }
+        .page {
+            max-width: 500px;
+            width: 100%;
+            background: #121826;
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(66, 153, 225, 0.1);
+            overflow: hidden;
+        }
+        .header {
+            padding: 24px 22px 16px;
+            border-bottom: 1px solid #1E2A3A;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .title {
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(125deg, #E8F0FE, #9BC5E8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .back {
+            font-size: 13px;
+            color: #6DB3E8;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .section {
+            padding: 20px 22px;
+            border-bottom: 1px solid #1A2432;
+        }
+        .section h2 {
+            font-size: 13px;
+            font-weight: 600;
+            color: #8AADCF;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 14px;
+        }
+        .account-line { font-size: 14px; color: #E8F0FE; margin-bottom: 8px; }
+        .account-line span { color: #5E7A9C; display: inline-block; min-width: 72px; }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #B8D4F0;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px 14px;
+            background: #0F151F;
+            border: 1px solid #1E2A3A;
+            border-radius: 12px;
+            color: #E8F0FE;
+            font-size: 14px;
+            font-family: inherit;
+            margin-bottom: 14px;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2C7EB6;
+        }
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #2C7EB6, #1A5A82);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .btn.secondary {
+            background: #1E2A3A;
+            border: 1px solid #2A3A4E;
+            margin-top: 10px;
+        }
+        .msg {
+            margin-top: 12px;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 13px;
+            display: none;
+        }
+        .msg.ok {
+            display: block;
+            background: rgba(93, 184, 141, 0.1);
+            color: #5DB88D;
+            border: 1px solid rgba(93, 184, 141, 0.3);
+        }
+        .msg.err {
+            display: block;
+            background: rgba(224, 90, 79, 0.1);
+            color: #E05A4F;
+            border: 1px solid rgba(224, 90, 79, 0.3);
+        }
+        .sensor-card {
+            background: #0F151F;
+            border: 1px solid #1E2A3A;
+            border-radius: 16px;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+        }
+        .sensor-card h3 { font-size: 16px; color: #E8F0FE; margin-bottom: 6px; }
+        .pair-code {
+            font-family: ui-monospace, monospace;
+            font-size: 13px;
+            color: #6DB3E8;
+            letter-spacing: 0.08em;
+            margin-top: 6px;
+        }
+        .sensor-meta { font-size: 12px; color: #5E7A9C; margin-top: 4px; }
+        .bottom-nav {
+            background: #0D121C;
+            border-top: 1px solid #1A2432;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 24px 18px;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #5E7A9C;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .nav-item.active { color: #6DB3E8; }
+    </style>
+</head>
+<body>
+<div class="page">
+    <div class="header">
+        <h1 class="title">Settings</h1>
+        <a class="back" href="/dashboard">← Dashboard</a>
+    </div>
+
+    <div class="section">
+        <h2>Account</h2>
+        <div class="account-line"><span>Name</span> <strong id="fullName">—</strong></div>
+        <div class="account-line"><span>Username</span> <strong id="username">—</strong></div>
+        <div class="account-line"><span>Email</span> <strong id="email">—</strong></div>
+        <button type="button" class="btn secondary" id="logoutBtn">Log out</button>
+    </div>
+
+    <div class="section">
+        <h2>Add &amp; pair sensor</h2>
+        <p style="font-size: 13px; color: #5E7A9C; margin-bottom: 14px; line-height: 1.45;">
+            Register a new zone. A pairing code is generated for your hardware or companion app to complete pairing.
+        </p>
+        <form id="pairForm">
+            <label for="sensorName">Sensor / room name</label>
+            <input id="sensorName" type="text" placeholder="e.g. Hallway" required maxlength="128">
+            <label for="zoneKey">Zone type</label>
+            <select id="zoneKey">
+                <option value="living">Living</option>
+                <option value="bedroom">Bedroom</option>
+                <option value="kitchen">Kitchen</option>
+                <option value="bathroom">Bathroom</option>
+                <option value="hallway">Hallway</option>
+                <option value="custom">Custom</option>
+            </select>
+            <button type="submit" class="btn">Add sensor &amp; get pairing code</button>
+        </form>
+        <div id="pairMsg" class="msg"></div>
+    </div>
+
+    <div class="section" style="border-bottom: none;">
+        <h2>Paired sensors</h2>
+        <div id="sensorList"><p style="color:#5E7A9C;font-size:14px;">Loading…</p></div>
+    </div>
+
+    <div class="bottom-nav">
+        <a class="nav-item" href="/dashboard">Home</a>
+        <a class="nav-item" href="/history">History</a>
+        <a class="nav-item active" href="/settings">Settings</a>
+    </div>
+</div>
+<script>
+    (function () {
+        var user = null;
+        try {
+            var raw = localStorage.getItem('user');
+            if (raw) user = JSON.parse(raw);
+        } catch (e) { user = null; }
+
+        if (!user || !user.id) {
+            window.location.href = '/login';
+            return;
+        }
+
+        document.getElementById('fullName').textContent = user.fullName || user.username || '—';
+        document.getElementById('username').textContent = user.username || '—';
+        document.getElementById('email').textContent = user.email || '—';
+
+        document.getElementById('logoutBtn').addEventListener('click', function () {
+            fetch('/api/auth/logout', { method: 'POST' })
+                .catch(function () { /* ignore network errors during logout */ })
+                .finally(function () {
+                    localStorage.removeItem('user');
+                    window.location.href = '/login';
+                });
+        });
+
+        var pairMsg = document.getElementById('pairMsg');
+        function showPairMsg(text, ok) {
+            pairMsg.textContent = text;
+            pairMsg.className = 'msg ' + (ok ? 'ok' : 'err');
+        }
+
+        function loadSensors() {
+            var box = document.getElementById('sensorList');
+            fetch('/api/sensors/me')
+                .then(function (r) {
+                    if (r.status === 401 || r.status === 403) {
+                        localStorage.removeItem('user');
+                        window.location.href = '/login';
+                        throw new Error('Not authenticated');
+                    }
+                    if (!r.ok) throw new Error('load');
+                    return r.json();
+                })
+                .then(function (rows) {
+                    if (!rows.length) {
+                        box.innerHTML = '<p style="color:#5E7A9C;font-size:14px;">No sensors yet. Add one above.</p>';
+                        return;
+                    }
+                    box.innerHTML = '';
+                    rows.forEach(function (s) {
+                        var card = document.createElement('div');
+                        card.className = 'sensor-card';
+                        card.innerHTML =
+                            '<h3>' + escapeHtml(s.name) + '</h3>' +
+                            '<div class="sensor-meta">Zone: ' + escapeHtml(s.zoneKey) +
+                            (s.enabled ? ' · Monitoring on' : ' · Monitoring off') + '</div>' +
+                            '<div class="pair-code">Pairing code: ' + escapeHtml(s.pairingCode) + '</div>';
+                        box.appendChild(card);
+                    });
+                })
+                .catch(function () {
+                    box.innerHTML = '<p style="color:#E05A4F;font-size:14px;">Could not load sensors.</p>';
+                });
+        }
+
+        document.getElementById('pairForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            var name = document.getElementById('sensorName').value.trim();
+            var zoneKey = document.getElementById('zoneKey').value;
+            fetch('/api/sensors/me', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: name, zoneKey: zoneKey })
+            })
+                .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); })
+                .then(function (res) {
+                    if (res.status === 401 || res.status === 403) {
+                        localStorage.removeItem('user');
+                        window.location.href = '/login';
+                        return;
+                    }
+                    if (!res.ok) {
+                        showPairMsg(res.j.error || 'Could not add sensor', false);
+                        return;
+                    }
+                    showPairMsg('Sensor added. Pairing code: ' + res.j.pairingCode + ' — use this on the device.', true);
+                    document.getElementById('sensorName').value = '';
+                    loadSensors();
+                })
+                .catch(function () {
+                    showPairMsg('Network error.', false);
+                });
+        });
+
+        function escapeHtml(s) {
+            if (!s) return '';
+            var d = document.createElement('div');
+            d.textContent = s;
+            return d.innerHTML;
+        }
+
+        loadSensors();
+    })();
+</script>
+</body>
+</html>

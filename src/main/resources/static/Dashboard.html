@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>Aura Home | Safety Monitoring Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #0A0F1A;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Main Dashboard Card - Mobile First */
+        .dashboard {
+            max-width: 500px;
+            width: 100%;
+            margin: 0 auto;
+            background: #121826;
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(66, 153, 225, 0.1);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .dashboard-inner {
+            padding: 24px 22px 20px;
+        }
+
+        /* Header */
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo-accent {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, #2C7EB6, #1A5A82);
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            box-shadow: 0 6px 12px -4px rgba(44, 126, 182, 0.3);
+        }
+        .logo-text {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(125deg, #E8F0FE, #9BC5E8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+        .profile-btn {
+            background: #1E2A3A;
+            width: 44px;
+            height: 44px;
+            border-radius: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: default;
+            border: 1px solid #2A3A4E;
+        }
+        .profile-icon {
+            width: 24px;
+            height: 24px;
+            background: #7A9BC0;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5'%3E%3Cpath d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E") no-repeat center;
+            mask-size: contain;
+        }
+
+        /* Status Row */
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .system-badge {
+            background: #1A2535;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #8AADCF;
+            border: 1px solid #253449;
+        }
+        .timestamp {
+            font-size: 11px;
+            color: #5E7A9C;
+            font-weight: 500;
+            background: #10161F;
+            padding: 5px 12px;
+            border-radius: 40px;
+        }
+
+        /* Alert Banner - Fall/Safety Focus */
+        .alert-banner {
+            background: #2A1A18;
+            border-left: 4px solid #E05A4F;
+            border-radius: 20px;
+            padding: 14px 18px;
+            margin: 12px 0 20px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s;
+        }
+        .alert-banner.hidden {
+            display: none;
+        }
+        .alert-symbol {
+            font-size: 20px;
+            font-weight: 600;
+            color: #E05A4F;
+        }
+        .alert-text {
+            flex: 1;
+            font-size: 13px;
+            font-weight: 550;
+            color: #E8B4AE;
+            letter-spacing: -0.2px;
+        }
+        .alert-time {
+            font-size: 11px;
+            color: #B88A82;
+            font-weight: 500;
+        }
+
+        /* Core Status Sphere */
+        .core-sphere {
+            display: flex;
+            justify-content: center;
+            margin: 8px 0 20px;
+        }
+        .ring-bg {
+            width: 148px;
+            height: 148px;
+            background: #1A2330;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.3), 0 8px 18px rgba(0, 0, 0, 0.3);
+        }
+        .core-status {
+            width: 124px;
+            height: 124px;
+            background: #10161F;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+            border: 1px solid #253449;
+            transition: all 0.2s;
+        }
+        .core-status.alert-mode {
+            border-color: #E05A4F;
+            background: #1F1412;
+        }
+        .status-label {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+        .status-label.secure {
+            color: #5DB88D;
+        }
+        .status-label.alert {
+            color: #E05A4F;
+        }
+        .live-status-note {
+            font-size: 8px;
+            background: #1E2A38;
+            padding: 4px 12px;
+            border-radius: 50px;
+            color: #8AADCF;
+            font-weight: 500;
+        }
+
+        /* Sensor Cards - Home Zones */
+        .sensors-container {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin: 20px 0 10px;
+        }
+        .sensor-card {
+            background: #0F151F;
+            border-radius: 24px;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s ease;
+            border: 1px solid #1E2A3A;
+            position: relative;
+            overflow: hidden;
+        }
+        .sensor-card::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: #2C7EB6;
+            border-radius: 24px 0 0 24px;
+            transition: all 0.2s;
+        }
+        .sensor-card[data-zone="living"]::before { background: #2C7EB6; }
+        .sensor-card[data-zone="bedroom"]::before { background: #4A90C2; }
+        .sensor-card[data-zone="kitchen"]::before { background: #5A9FD4; }
+        .sensor-card.motion-active::before { background: #E05A4F; width: 5px; }
+
+        .sensor-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .sensor-name {
+            font-weight: 650;
+            font-size: 17px;
+            color: #E8F0FE;
+            letter-spacing: -0.2px;
+        }
+        .sensor-status-detail {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+        }
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 9px;
+            display: inline-block;
+        }
+        .status-dot.motion {
+            background: #E05A4F;
+            box-shadow: 0 0 0 2px rgba(224, 90, 79, 0.25);
+        }
+        .status-dot.idle {
+            background: #5DB88D;
+            box-shadow: 0 0 0 1px rgba(93, 184, 141, 0.25);
+        }
+        .status-dot.offline {
+            background: #4A5B74;
+        }
+        .sensor-meta {
+            font-size: 13px;
+            font-weight: 500;
+            color: #8AADCF;
+        }
+        .sensor-last {
+            font-size: 11px;
+            color: #5E7A9C;
+            font-weight: 450;
+            background: #0B1119;
+            padding: 3px 10px;
+            border-radius: 30px;
+            display: inline-block;
+            width: fit-content;
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            width: 52px;
+            height: 28px;
+            background: #1E2A3A;
+            border-radius: 40px;
+            position: relative;
+            cursor: pointer;
+            transition: 0.2s;
+            flex-shrink: 0;
+        }
+        .toggle-switch.active {
+            background: #2C7EB6;
+        }
+        .toggle-knob {
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 3px;
+            transition: 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        .toggle-switch.active .toggle-knob {
+            left: calc(52px - 27px);
+        }
+
+        .footer-note {
+            font-size: 10px;
+            text-align: center;
+            color: #4A5B74;
+            padding-top: 20px;
+            letter-spacing: 0.2px;
+            font-weight: 450;
+        }
+        .bottom-nav {
+            background: #0D121C;
+            border-top: 1px solid #1A2432;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 24px 18px;
+            margin-top: 8px;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #5E7A9C;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .nav-item.active {
+            color: #6DB3E8;
+        }
+
+        /* Emulator Panel - Professional, Separate */
+        .emulator-panel {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            width: 300px;
+            background: #0D121C;
+            backdrop-filter: blur(16px);
+            border-radius: 28px;
+            padding: 20px;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(44, 126, 182, 0.3);
+            z-index: 100;
+            transition: all 0.2s;
+            font-family: 'Inter', system-ui;
+            border: 1px solid #1E2E42;
+        }
+        .emulator-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 18px;
+        }
+        .emulator-header h4 {
+            font-weight: 600;
+            font-size: 14px;
+            letter-spacing: -0.2px;
+            color: #B8D4F0;
+        }
+        .emulator-badge {
+            background: #1A2A3C;
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-size: 10px;
+            color: #8AADCF;
+            font-weight: 500;
+        }
+        .sensor-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+        .sensor-sim-btn {
+            background: #0F1620;
+            border: 1px solid #253449;
+            border-radius: 60px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #D6E6F8;
+            font-weight: 500;
+            font-size: 13px;
+        }
+        .sensor-sim-btn:hover {
+            background: #1A2A3C;
+            border-color: #2C7EB6;
+        }
+        .sim-icon {
+            font-size: 15px;
+            opacity: 0.8;
+        }
+        .quick-sim {
+            background: #1A2535;
+            border-radius: 60px;
+            padding: 10px;
+            text-align: center;
+            color: #B8D4F0;
+            font-size: 12px;
+            margin-top: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 500;
+            border: 1px solid #2A3A4E;
+        }
+        .quick-sim:hover {
+            background: #253449;
+            color: #E8F0FE;
+        }
+        .emulator-footer {
+            font-size: 9px;
+            text-align: center;
+            color: #4A5B74;
+            margin-top: 14px;
+            font-weight: 450;
+            line-height: 1.4;
+        }
+        @media (max-width: 780px) {
+            .emulator-panel {
+                position: relative;
+                bottom: auto;
+                right: auto;
+                margin-top: 24px;
+                width: 100%;
+                max-width: 500px;
+                margin-left: auto;
+                margin-right: auto;
+            }
+            body {
+                flex-direction: column;
+                padding: 16px;
+            }
+        }
+        hr {
+            margin: 8px 0;
+            border-color: #1E2A3A;
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard">
+    <div class="dashboard-inner">
+        <div class="header-row">
+            <div class="logo-area">
+                <div class="logo-accent" style="background: linear-gradient(135deg, #2C7EB6, #1A5A82);">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="12" cy="12" r="4" stroke="white" stroke-width="1.8" fill="white" fill-opacity="0.8"/>
+                        <path d="M4 12C4 7.58172 7.58172 4 12 4" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+                        <path d="M20 12C20 16.4183 16.4183 20 12 20" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="logo-text">Aura Home</div>
+            </div>
+            <div class="profile-btn"><div class="profile-icon"></div></div>
+        </div>
+
+        <div class="status-row">
+            <div class="system-badge"> · Active Monitoring · </div>
+            <div class="timestamp" id="globalTimestamp">updating</div>
+        </div>
+
+        <div id="alertBanner" class="alert-banner hidden">
+            <div class="alert-symbol">⚠</div>
+            <div class="alert-text" id="alertMsg">Motion detected · check on resident</div>
+            <div class="alert-time" id="alertTimestamp">now</div>
+        </div>
+
+        <div class="core-sphere">
+            <div class="ring-bg">
+                <div id="coreStatusCircle" class="core-status">
+                    <span id="coreStatusLabel" class="status-label secure">Secure</span>
+                    <span id="coreSubtext" class="live-status-note">all areas calm</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="sensors-container" id="sensorsContainer"></div>
+        <div class="footer-note">Real-Time sensor data · movement detection for safety</div>
+    </div>
+    <div class="bottom-nav">
+        <a class="nav-item active" href="/dashboard">Home</a>
+        <a class="nav-item" href="/history">History</a>
+        <a class="nav-item" href="/settings">Settings</a>
+    </div>
+</div>
+
+<!-- Separate Emulator Panel for Motion Simulation -->
+<div class="emulator-panel" id="emulatorPanel">
+    <div class="emulator-header">
+        <h4>Motion Simulaton Environment</h4>
+        <span class="emulator-badge">Injection</span>
+    </div>
+    <div class="sensor-buttons" id="simButtonsList"></div>
+    <div class="quick-sim" id="randomMotionBtn">
+        Random movement simulation
+    </div>
+    <div class="emulator-footer">
+        Simulates realistic motion detection (5-8 sec duration).<br>
+        Use to test motion detection and alerts.
+    </div>
+</div>
+
+<script>
+
+    // Login state (kept intentionally non-blocking).
+    // If localStorage is unavailable or the value is malformed, we still render the dashboard
+    // instead of getting stuck in a redirect loop.
+    let userData = null;
+    try {
+        const raw = localStorage.getItem('user');
+        if (raw) userData = JSON.parse(raw);
+    } catch (e) {
+        userData = null;
+    }
+
+    if (!userData) {
+        console.warn("Not logged in (or storage blocked). Dashboard will render in demo mode.");
+    } else {
+        console.log('Welcome:', userData.username);
+    }
+
+    const apiUserId = userData && userData.id != null ? userData.id : null;
+
+    // Sensor state — loaded from API when logged in, else demo zones
+    let sensors = [];
+    const demoSensorsTemplate = [
+        { id: "living", name: "Living Room", zone: "living", active: false, enabled: true, last: null, timeoutId: null },
+        { id: "bedroom", name: "Bedroom", zone: "bedroom", active: false, enabled: true, last: null, timeoutId: null },
+        { id: "kitchen", name: "Kitchen", zone: "kitchen", active: false, enabled: true, last: null, timeoutId: null }
+    ];
+
+    function cloneDemoSensors() {
+        return demoSensorsTemplate.map(function (s) {
+            return { id: s.id, name: s.name, zone: s.zone, active: false, enabled: true, last: new Date(Date.now() - 1000 * 45), timeoutId: null };
+        });
+    }
+
+    function logHistoryToServer(sensor) {
+        if (!apiUserId || !sensor) return;
+        fetch("/api/history/me", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                eventType: "MOTION_DETECTED",
+                details: "Movement detected in monitored zone",
+                sensorName: sensor.name
+            })
+        })
+            .then(function (r) {
+                if (r.status === 401 || r.status === 403) {
+                    localStorage.removeItem('user');
+                    window.location.href = '/login';
+                }
+            })
+            .catch(function () { /* offline */ });
+    }
+
+    async function loadSensorsFromApi() {
+        const r = await fetch("/api/sensors/me");
+        if (r.status === 401 || r.status === 403) {
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+            throw new Error("unauthorized");
+        }
+        if (!r.ok) throw new Error("sensors");
+        const data = await r.json();
+        sensors = data.map(function (row) {
+            return {
+                id: String(row.id),
+                name: row.name,
+                zone: row.zoneKey,
+                active: false,
+                enabled: row.enabled !== false,
+                last: new Date(Date.now() - 1000 * 45),
+                timeoutId: null
+            };
+        });
+    }
+
+    // Professional time formatting
+    function timeAgo(date) {
+        if (!date) return "never";
+        const seconds = Math.floor((new Date() - date) / 1000);
+        if (seconds < 5) return "just now";
+        if (seconds < 60) return seconds + " seconds ago";
+        const minutes = Math.floor(seconds / 60);
+        if (minutes === 1) return "1 minute ago";
+        if (minutes < 60) return minutes + " minutes ago";
+        const hours = Math.floor(minutes / 60);
+        if (hours === 1) return "1 hour ago";
+        return hours + " hours ago";
+    }
+
+    function clearSensorTimeout(sensor) {
+        if (sensor.timeoutId) {
+            clearTimeout(sensor.timeoutId);
+            sensor.timeoutId = null;
+        }
+    }
+
+    // Trigger motion - simulates real PIR sensor detecting person moving
+    // Used to detect potential falls or need for assistance
+    function triggerMotion(sensorId) {
+        const sensor = sensors.find(s => s.id === sensorId);
+        if (!sensor) return false;
+        if (!sensor.enabled) return false;
+
+        sensor.active = true;
+        sensor.last = new Date();
+
+        clearSensorTimeout(sensor);
+        // Realistic hold time: motion stays active for 5-8 seconds
+        sensor.timeoutId = setTimeout(() => {
+            if (sensor.enabled) {
+                sensor.active = false;
+                sensor.timeoutId = null;
+                renderDashboard();
+            }
+        }, 5500 + Math.random() * 3000);
+
+        renderDashboard();
+        logHistoryToServer(sensor);
+        return true;
+    }
+
+    function toggleSensor(sensorId) {
+        const sensor = sensors.find(s => s.id === sensorId);
+        if (!sensor) return;
+        sensor.enabled = !sensor.enabled;
+        if (!sensor.enabled) {
+            sensor.active = false;
+            clearSensorTimeout(sensor);
+        } else {
+            if (!sensor.last) sensor.last = new Date();
+        }
+        if (apiUserId && /^\d+$/.test(String(sensorId))) {
+            fetch("/api/sensors/me/" + sensorId + "/enabled", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ enabled: sensor.enabled })
+            }).catch(function () { /* offline */ });
+        }
+        renderDashboard();
+    }
+
+    // Main render function - professional UI update
+    function renderDashboard() {
+        const container = document.getElementById("sensorsContainer");
+        if (!container) return;
+        container.innerHTML = "";
+
+        let anyMotion = false;
+        let motionSensorNames = [];
+
+        sensors.forEach(sensor => {
+            const motionActive = sensor.enabled && sensor.active;
+            if (motionActive) {
+                anyMotion = true;
+                motionSensorNames.push(sensor.name);
+            }
+
+            const card = document.createElement("div");
+            card.className = "sensor-card";
+            if (motionActive && sensor.enabled) card.classList.add("motion-active");
+            card.setAttribute("data-zone", sensor.zone);
+
+            let statusText = "";
+            let dotClass = "";
+            if (!sensor.enabled) {
+                statusText = "Sensor offline";
+                dotClass = "offline";
+            } else if (sensor.active) {
+                statusText = "Movement Detected";
+                dotClass = "motion";
+            } else {
+                statusText = "Monitoring - No movement";
+                dotClass = "idle";
+            }
+
+            const lastActivityStr = !sensor.enabled ? "deactivated" :
+                (sensor.active ? `Last movement: ${timeAgo(sensor.last)}` : `Last check: ${timeAgo(sensor.last)}`);
+
+            card.innerHTML = `
+                <div class="sensor-info">
+                    <div class="sensor-name">${sensor.name}</div>
+                    <div class="sensor-status-detail">
+                        <span class="status-dot ${dotClass}"></span>
+                        <span class="sensor-meta">${statusText}</span>
+                    </div>
+                    <div class="sensor-last">${lastActivityStr}</div>
+                </div>
+                <div class="toggle-switch ${sensor.enabled ? "active" : ""}" data-id="${sensor.id}">
+                    <div class="toggle-knob"></div>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+
+        // Attach toggle events
+        document.querySelectorAll(".toggle-switch").forEach(toggleEl => {
+            const sid = toggleEl.getAttribute("data-id");
+            if (sid) {
+                const newToggle = toggleEl.cloneNode(true);
+                toggleEl.parentNode.replaceChild(newToggle, toggleEl);
+                newToggle.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    toggleSensor(sid);
+                });
+            }
+        });
+
+        // Update global alert banner and core status
+        const alertBanner = document.getElementById("alertBanner");
+        const coreCircle = document.getElementById("coreStatusCircle");
+        const coreLabel = document.getElementById("coreStatusLabel");
+        const coreSubtext = document.getElementById("coreSubtext");
+        const alertMsgSpan = document.getElementById("alertMsg");
+        const alertTimestampSpan = document.getElementById("alertTimestamp");
+
+        if (anyMotion) {
+            alertBanner.classList.remove("hidden");
+            const zonesStr = motionSensorNames.join(", ");
+            alertMsgSpan.innerHTML = `Movement detected in ${zonesStr.toLowerCase()} · please verify resident is safe`;
+            let latestMotionDate = null;
+            sensors.forEach(s => { if (s.enabled && s.active && s.last && (!latestMotionDate || s.last > latestMotionDate)) latestMotionDate = s.last; });
+            alertTimestampSpan.innerText = latestMotionDate ? timeAgo(latestMotionDate) : "now";
+            coreCircle.classList.add("alert-mode");
+            coreLabel.innerText = "Alert";
+            coreLabel.classList.remove("secure");
+            coreLabel.classList.add("alert");
+            coreSubtext.innerText = "Movement Detected";
+        } else {
+            alertBanner.classList.add("hidden");
+            coreCircle.classList.remove("alert-mode");
+            coreLabel.innerText = "Secure";
+            coreLabel.classList.remove("alert");
+            coreLabel.classList.add("secure");
+            coreSubtext.innerText = "No Movement";
+        }
+
+        // Update global timestamp
+        let newestEvent = new Date(0);
+        sensors.forEach(s => { if (s.last && s.last > newestEvent) newestEvent = s.last; });
+        const tsSpan = document.getElementById("globalTimestamp");
+        if (tsSpan) tsSpan.innerText = `updated ${newestEvent.getTime() > 0 ? timeAgo(newestEvent) : "just now"}`;
+    }
+
+    // Live timestamp refresher
+    function startLiveRefresh() {
+        setInterval(() => renderDashboard(), 1000);
+    }
+
+    // Build emulator panel - separate environment for testing motion events
+    function buildEmulatorUI() {
+        const simContainer = document.getElementById("simButtonsList");
+        if (!simContainer) return;
+        simContainer.innerHTML = "";
+        sensors.forEach(sensor => {
+            const btn = document.createElement("div");
+            btn.className = "sensor-sim-btn";
+            btn.innerHTML = `<span>${sensor.name}</span><span class="sim-icon">Simulate Movement</span>`;
+            btn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const success = triggerMotion(sensor.id);
+                if (!success && !sensor.enabled) {
+                    const originalHTML = btn.innerHTML;
+                    btn.innerHTML = `<span>${sensor.name} disabled</span><span>enable first</span>`;
+                    setTimeout(() => { btn.innerHTML = originalHTML; }, 800);
+                } else if (success) {
+                    btn.style.transform = "scale(0.96)";
+                    setTimeout(() => { btn.style.transform = ""; }, 150);
+                }
+            });
+            simContainer.appendChild(btn);
+        });
+
+        const randomBtn = document.getElementById("randomMotionBtn");
+        if (randomBtn) {
+            randomBtn.addEventListener("click", () => {
+                const enabledSensors = sensors.filter(s => s.enabled === true);
+                if (enabledSensors.length === 0) {
+                    const prevText = randomBtn.innerHTML;
+                    randomBtn.innerHTML = "No active sensors - enable a zone";
+                    setTimeout(() => { randomBtn.innerHTML = prevText; }, 1300);
+                    return;
+                }
+                const randSensor = enabledSensors[Math.floor(Math.random() * enabledSensors.length)];
+                triggerMotion(randSensor.id);
+                randomBtn.style.background = "#253449";
+                setTimeout(() => { randomBtn.style.background = ""; }, 200);
+            });
+        }
+    }
+
+    // Background simulation for testing (controlled environment)
+    let simInterval = null;
+    function startAutoSimulation() {
+        if (simInterval) clearInterval(simInterval);
+        simInterval = setInterval(() => {
+            if (Math.random() < 0.4) {
+                const activeSensorsList = sensors.filter(s => s.enabled === true);
+                if (activeSensorsList.length > 0) {
+                    const rand = activeSensorsList[Math.floor(Math.random() * activeSensorsList.length)];
+                    triggerMotion(rand.id);
+                }
+            }
+        }, 5000);
+    }
+
+    async function initSystem() {
+        if (apiUserId) {
+            try {
+                await loadSensorsFromApi();
+            } catch (e) {
+                console.warn("Using demo sensors (API unavailable).", e);
+                sensors = cloneDemoSensors();
+            }
+        } else {
+            sensors = cloneDemoSensors();
+        }
+        sensors.forEach(s => {
+            if (s.timeoutId) clearSensorTimeout(s);
+            s.active = false;
+            if (!s.last) s.last = new Date(Date.now() - 1000 * 45);
+            if (s.enabled === undefined) s.enabled = true;
+        });
+        renderDashboard();
+        buildEmulatorUI();
+        startAutoSimulation();
+        startLiveRefresh();
+    }
+
+    try {
+        initSystem().catch(function (e) {
+            const box = document.getElementById("diagBox");
+            if (box) {
+                box.textContent = "Dashboard init failed:\n" + (e && e.stack ? e.stack : String(e));
+                box.style.display = "block";
+            }
+            throw e;
+        });
+    } catch (e) {
+        const box = document.getElementById("diagBox");
+        if (box) {
+            box.textContent = "Dashboard init failed:\n" + (e && e.stack ? e.stack : String(e));
+            box.style.display = "block";
+        }
+        throw e;
+    }
+</script>
+</body>
+</html>
